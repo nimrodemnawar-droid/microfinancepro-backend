@@ -1,0 +1,722 @@
+{
+  "info": {
+    "name": "MicroFinancePro API",
+    "description": "Complete REST API test collection for MicroFinancePro Microfinance Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    { "key": "base_url",      "value": "http://localhost:5000/api" },
+    { "key": "access_token",  "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "customer_id",   "value": "" },
+    { "key": "loan_id",       "value": "" },
+    { "key": "staff_id",      "value": "" },
+    { "key": "savings_id",    "value": "" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Login — Super Admin",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "const r = pm.response.json();",
+              "if(r.success){ pm.collectionVariables.set('access_token', r.data.accessToken); pm.collectionVariables.set('refresh_token', r.data.refreshToken); pm.test('Login successful', ()=> pm.response.to.have.status(200)); } else { pm.test('Login failed: '+r.message, ()=> false); }"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"james.mutua@mfp.ke\",\n  \"password\": \"Admin@2026\"\n}" }
+          }
+        },
+        {
+          "name": "Login — Loan Officer",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"b.maina@mfp.ke\",\n  \"password\": \"Admin@2026\"\n}" }
+          }
+        },
+        {
+          "name": "Login — Accountant",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"f.njoroge@mfp.ke\",\n  \"password\": \"Admin@2026\"\n}" }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/auth/profile",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/auth/change-password",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"Admin@2026\",\n  \"newPassword\": \"NewSecure@2026\"\n}" }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "const r = pm.response.json();",
+              "if(r.success){ pm.collectionVariables.set('access_token', r.data.accessToken); pm.collectionVariables.set('refresh_token', r.data.refreshToken); }"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/refresh",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}" }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/logout",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Dashboard",
+      "item": [
+        {
+          "name": "Get Role Dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/dashboard",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "👥 Customers",
+      "item": [
+        {
+          "name": "List Customers",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/customers?page=1&limit=20", "query": [
+              { "key": "page", "value": "1" },
+              { "key": "limit", "value": "20" },
+              { "key": "search", "value": "", "disabled": true },
+              { "key": "kyc_status", "value": "pending", "disabled": true },
+              { "key": "segment", "value": "borrower", "disabled": true }
+            ]},
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Customer Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/customers/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Create Customer",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "const r = pm.response.json();",
+              "if(r.success) pm.collectionVariables.set('customer_id', r.data.id);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/customers",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Test Customer\",\n  \"nationalId\": \"TEST123456\",\n  \"phone\": \"0799000001\",\n  \"email\": \"test.customer@email.com\",\n  \"county\": \"Nairobi\",\n  \"town\": \"Westlands\",\n  \"occupation\": \"Trader\",\n  \"segment\": \"borrower\"\n}" }
+          }
+        },
+        {
+          "name": "Get Customer by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/customers/{{customer_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/customers/{{customer_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"0799000002\",\n  \"occupation\": \"Retailer\"\n}" }
+          }
+        },
+        {
+          "name": "Verify KYC",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/customers/{{customer_id}}/kyc",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"verified\",\n  \"notes\": \"Documents verified and authentic\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💰 Loans",
+      "item": [
+        {
+          "name": "List Loans",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/loans?page=1&limit=20", "query": [
+              { "key": "page", "value": "1" },
+              { "key": "limit", "value": "20" },
+              { "key": "status", "value": "active", "disabled": true },
+              { "key": "overdue_only", "value": "true", "disabled": true }
+            ]},
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Loan Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/loans/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Create Loan Application",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "const r = pm.response.json();",
+              "if(r.success) pm.collectionVariables.set('loan_id', r.data.id);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/loans",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"customerId\": \"{{customer_id}}\",\n  \"principalAmount\": 50000,\n  \"termMonths\": 12,\n  \"interestRate\": 18,\n  \"loanType\": \"personal\",\n  \"loanPurpose\": \"Business working capital\",\n  \"disbursementMethod\": \"mpesa\",\n  \"guarantors\": [\n    {\n      \"fullName\": \"John Guarantor\",\n      \"nationalId\": \"GUA123456\",\n      \"phone\": \"0711000001\",\n      \"relationship\": \"colleague\",\n      \"guaranteeAmount\": 50000\n    }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "Get Loan by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/loans/{{loan_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Approve Loan",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/loans/{{loan_id}}/approve",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"approve\"\n}" }
+          }
+        },
+        {
+          "name": "Reject Loan",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/loans/{{loan_id}}/approve",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"reject\",\n  \"rejectionReason\": \"Insufficient credit score\"\n}" }
+          }
+        },
+        {
+          "name": "Disburse Loan",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/loans/{{loan_id}}/disburse",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"disbursementRef\": \"MPE8821KL\",\n  \"disbursementDate\": \"2026-06-01\"\n}" }
+          }
+        },
+        {
+          "name": "Update Loan",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/loans/{{loan_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Customer confirmed payment for next month\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💳 Payments",
+      "item": [
+        {
+          "name": "List Payments",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/payments?page=1&limit=20", "query": [
+              { "key": "page", "value": "1" },
+              { "key": "limit", "value": "20" },
+              { "key": "channel", "value": "mpesa", "disabled": true },
+              { "key": "from_date", "value": "2026-01-01", "disabled": true }
+            ]},
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Payment Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/payments/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Record Manual Payment",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/payments",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"loanId\": \"{{loan_id}}\",\n  \"amount\": 5000,\n  \"channel\": \"cash\",\n  \"channelReference\": \"RCP-001\",\n  \"paymentDate\": \"2026-06-01\",\n  \"notes\": \"Monthly instalment payment\"\n}" }
+          }
+        },
+        {
+          "name": "Initiate M-Pesa STK Push",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/payments/mpesa/push",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"0712345678\",\n  \"amount\": 18500,\n  \"loanId\": \"{{loan_id}}\",\n  \"accountRef\": \"L-44201\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🐷 Savings",
+      "item": [
+        {
+          "name": "List Savings Accounts",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/savings?page=1&limit=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Savings Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/savings/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Open Savings Account",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "const r = pm.response.json();",
+              "if(r.success) pm.collectionVariables.set('savings_id', r.data.id);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/savings",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"customerId\": \"{{customer_id}}\",\n  \"openingBalance\": 1000,\n  \"interestRate\": 5\n}" }
+          }
+        },
+        {
+          "name": "Record Deposit",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/savings/{{savings_id}}/deposit",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 5000,\n  \"channel\": \"mpesa\",\n  \"reference\": \"MPE9921AA\"\n}" }
+          }
+        },
+        {
+          "name": "Record Withdrawal",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/savings/{{savings_id}}/withdraw",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 1000,\n  \"channel\": \"cash\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "👔 Staff",
+      "item": [
+        {
+          "name": "List Staff",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/staff?page=1&limit=50",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Staff Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/staff/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Create Staff Member",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "const r = pm.response.json();",
+              "if(r.success) pm.collectionVariables.set('staff_id', r.data.id);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/staff",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"New Loan Officer\",\n  \"email\": \"new.officer@mfp.ke\",\n  \"phone\": \"0799111001\",\n  \"role\": \"loan_officer\"\n}" }
+          }
+        },
+        {
+          "name": "Update Staff Role",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/staff/{{staff_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"branch_manager\"\n}" }
+          }
+        },
+        {
+          "name": "Reset Staff Password",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/staff/{{staff_id}}/reset-password",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Deactivate Staff",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/staff/{{staff_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏢 Branches",
+      "item": [
+        {
+          "name": "List Branches",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/branches",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Create Branch",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/branches",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Thika Branch\",\n  \"town\": \"Thika\",\n  \"county\": \"Kiambu\",\n  \"phone\": \"0700000006\"\n}" }
+          }
+        },
+        {
+          "name": "Branch Performance",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/branches/b1000000-0000-0000-0000-000000000001/performance",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "📒 Accounting",
+      "item": [
+        {
+          "name": "Income Statement",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/accounting/income-statement?month=5&year=2026",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Balance Sheet",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/accounting/balance-sheet",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Journal Entries",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/accounting/journals",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Create Journal Entry",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/accounting/journals",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Monthly salary payment\",\n  \"entryDate\": \"2026-06-01\",\n  \"lines\": [\n    { \"accountId\": \"account-uuid-here\", \"debit\": 1820000, \"credit\": 0, \"description\": \"Staff salaries\" },\n    { \"accountId\": \"account-uuid-here\", \"debit\": 0, \"credit\": 1820000, \"description\": \"Bank account\" }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "Chart of Accounts",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/accounting/accounts",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "📈 Reports",
+      "item": [
+        {
+          "name": "Loan Portfolio Report",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reports/loan-portfolio",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Collections Report",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reports/collections?from_date=2026-01-01&to_date=2026-05-31",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "PAR Report",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reports/par",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Branch Performance",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reports/branch-performance",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Staff Performance",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reports/staff-performance",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "CBK Regulatory Report",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reports/cbk-regulatory",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "📱 SMS",
+      "item": [
+        {
+          "name": "Send Single SMS",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/sms/send",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"0712345678\",\n  \"message\": \"Dear Grace, your loan instalment of KES 18,500 is due today. Pay via M-Pesa Paybill 247247.\",\n  \"templateName\": \"payment_reminder\"\n}" }
+          }
+        },
+        {
+          "name": "Send Reminders — Due Today",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/sms/reminders",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"due_today\"\n}" }
+          }
+        },
+        {
+          "name": "Send Reminders — Overdue",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/sms/reminders",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"overdue\"\n}" }
+          }
+        },
+        {
+          "name": "SMS Logs",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/sms/logs?page=1&limit=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "SMS Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/sms/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🛡️ Compliance",
+      "item": [
+        {
+          "name": "Audit Log",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/compliance/audit-log?page=1&limit=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "AML Flags",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/compliance/aml?status=open",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Raise AML Flag",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/compliance/aml",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"customerId\": \"{{customer_id}}\",\n  \"flagType\": \"unusual_transaction\",\n  \"description\": \"Multiple large transactions in one day\",\n  \"amount\": 2400000\n}" }
+          }
+        },
+        {
+          "name": "KYC Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/compliance/kyc-summary",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Compliance Checklist",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/compliance/checklist",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "📲 M-Pesa",
+      "item": [
+        {
+          "name": "M-Pesa Status",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/mpesa/status",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Reconcile Transactions",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/mpesa/reconcile",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Transaction History",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/mpesa/transactions?page=1&limit=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "M-Pesa Callback (Simulate)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/payments/mpesa/callback",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"Body\": {\n    \"stkCallback\": {\n      \"MerchantRequestID\": \"26558-34620561-1\",\n      \"CheckoutRequestID\": \"ws_CO_DMZ_12321_23423476\",\n      \"ResultCode\": 0,\n      \"ResultDesc\": \"The service request is processed successfully.\",\n      \"CallbackMetadata\": {\n        \"Item\": [\n          { \"Name\": \"Amount\", \"Value\": 18500 },\n          { \"Name\": \"MpesaReceiptNumber\", \"Value\": \"MPE8821KL\" },\n          { \"Name\": \"Balance\" },\n          { \"Name\": \"TransactionDate\", \"Value\": 20260530084533 },\n          { \"Name\": \"PhoneNumber\", \"Value\": 254712345678 },\n          { \"Name\": \"AccountReference\", \"Value\": \"L-44201\" }\n        ]\n      }\n    }\n  }\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Notifications",
+      "item": [
+        {
+          "name": "Get My Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/notifications?unread_only=false",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Mark All Read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/notifications/read-all",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏥 Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:5000/health"
+          }
+        }
+      ]
+    }
+  ]
+}

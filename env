@@ -1,0 +1,46 @@
+# ─── Server ───────────────────────────────────────
+NODE_ENV=production
+PORT=5000
+FRONTEND_URL=https://microfinancepro.onrender.com
+
+# ─── Supabase PostgreSQL ──────────────────────────
+DB_HOST=db.inmvnwjvonnorzwlzxow.supabase.co
+DB_PORT=5432
+DB_NAME=postgres
+DB_USER=postgres
+DB_PASSWORD=niMrode89.@Mg
+DB_SSL=true
+
+# ─── JWT ──────────────────────────────────────────
+JWT_SECRET=MicroFinanceProSecretKey2024Kenya12345678
+JWT_REFRESH_SECRET=MicroFinanceProRefreshKey2024Kenya12345678
+JWT_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_IN=7d
+
+# ─── M-Pesa Daraja ────────────────────────────────
+MPESA_CONSUMER_KEY=2FSTnLZYW0ouEdTG83PQcqB7mCrKipf4HuXEh7AnYmpWkk7g
+MPESA_CONSUMER_SECRET=G8f7axYpWHBGuF2G1I0w6ibkdtyPUtV1csr5kqr1p9wD0TAtpcA5paTsiLkR58Al
+MPESA_SHORTCODE=174379
+MPESA_PASSKEY=bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919
+MPESA_CALLBACK_URL=https://microfinancepro.onrender.com
+MPESA_ENV=sandbox
+
+# ─── Africa's Talking SMS ─────────────────────────
+AT_API_KEY=your_africastalking_api_key
+AT_USERNAME=sandbox
+AT_SENDER_ID=MicroFin
+
+# ─── Email (SMTP) ─────────────────────────────────
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your@gmail.com
+SMTP_PASS=your_app_password
+EMAIL_FROM=MicroFinancePro <no-reply@microfinancepro.co.ke>
+
+# ─── Stripe ───────────────────────────────────────
+STRIPE_SECRET_KEY=sk_test_your_stripe_key_here
+STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret_here
+
+# ─── File Storage ─────────────────────────────────
+UPLOAD_DIR=./uploads
+MAX_FILE_SIZE=10mb
